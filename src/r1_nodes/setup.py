@@ -12,7 +12,11 @@ setup(
         ('share/' + package_name, ['package.xml']),
         ('share/' + package_name + '/launch', ['launch/bringup.launch.py']),
     ],
-    install_requires=['setuptools'],
+    install_requires=[
+        'setuptools',
+        'minio',
+        'temporalio',
+    ],
     zip_safe=True,
     maintainer='root',
     maintainer_email='root@todo.todo',
@@ -39,5 +43,6 @@ setup(
         'r1/launchers/monocular_depth_node',
         'r1/launchers/oriented_detection_node',
         'r1/launchers/sampler_node',
+        'r1/launchers/flywheel_upload_worker',
     ],
 )

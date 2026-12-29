@@ -1,7 +1,11 @@
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
 from launch.conditions import IfCondition
-from launch.substitutions import LaunchConfiguration, PythonExpression
+from launch.substitutions import (
+    EnvironmentVariable,
+    LaunchConfiguration,
+    PythonExpression,
+)
 from launch_ros.actions import Node
 
 
@@ -67,6 +71,13 @@ def generate_launch_description():
     enable_sampler = LaunchConfiguration("enable_sampler")
     sampler_camera_uid = LaunchConfiguration("sampler_camera_uid")
     sampler_save_dir = LaunchConfiguration("sampler_save_dir")
+    enable_temporal_upload = LaunchConfiguration("enable_temporal_upload")
+    temporal_address = LaunchConfiguration("temporal_address")
+    temporal_namespace = LaunchConfiguration("temporal_namespace")
+    temporal_task_queue = LaunchConfiguration("temporal_task_queue")
+    temporal_workflow_id_prefix = LaunchConfiguration(
+        "temporal_workflow_id_prefix"
+    )
     enable_vlm = LaunchConfiguration("enable_vlm")
     enable_slam = LaunchConfiguration("enable_slam")
     enable_web = LaunchConfiguration("enable_web")
@@ -322,6 +333,40 @@ def generate_launch_description():
                 "sampler_save_dir",
                 default_value="./flywheel/raw",
                 description="Directory where sampler_node saves sampled images and metadata.",
+            ),
+            DeclareLaunchArgument(
+                "enable_temporal_upload",
+                default_value="false",
+                description="Start a Temporal workflow when sampler_node saves a sample.",
+            ),
+            DeclareLaunchArgument(
+                "temporal_address",
+                default_value=EnvironmentVariable(
+                    "TEMPORAL_ADDRESS",
+                    default_value="temporal:7233",
+                ),
+                description="Temporal frontend address used by sampler_node.",
+            ),
+            DeclareLaunchArgument(
+                "temporal_namespace",
+                default_value=EnvironmentVariable(
+                    "TEMPORAL_NAMESPACE",
+                    default_value="default",
+                ),
+                description="Temporal namespace used by sampler_node.",
+            ),
+            DeclareLaunchArgument(
+                "temporal_task_queue",
+                default_value=EnvironmentVariable(
+                    "TEMPORAL_TASK_QUEUE",
+                    default_value="flywheel-upload",
+                ),
+                description="Temporal task queue for flywheel upload workflows.",
+            ),
+            DeclareLaunchArgument(
+                "temporal_workflow_id_prefix",
+                default_value="flywheel-upload",
+                description="Workflow id prefix for flywheel upload workflows.",
             ),
             DeclareLaunchArgument(
                 "enable_vlm",
@@ -611,6 +656,13 @@ def generate_launch_description():
                     {
                         "camera_uid": sampler_camera_uid,
                         "save_dir": sampler_save_dir,
+                        "enable_temporal_upload": enable_temporal_upload,
+                        "temporal_address": temporal_address,
+                        "temporal_namespace": temporal_namespace,
+                        "temporal_task_queue": temporal_task_queue,
+                        "temporal_workflow_id_prefix": (
+                            temporal_workflow_id_prefix
+                        ),
                     }
                 ],
                 condition=IfCondition(enable_sampler),

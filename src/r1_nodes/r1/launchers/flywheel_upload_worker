@@ -1,0 +1,5 @@
+#!/usr/bin/env python3
+from r1.tasks.task_1.flywheel_upload_workflow import run_worker_from_env
+
+if __name__ == '__main__':
+    run_worker_from_env()

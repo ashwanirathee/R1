@@ -1,9 +1,25 @@
 services:
+  temporal:
+    image: temporalio/server:1.25
+    container_name: r1-temporal
+    entrypoint:
+      - temporal
+    command:
+      - server
+      - start-dev
+      - --ip
+      - 0.0.0.0
+    ports:
+      - "7233:7233"
+      - "8233:8233"
+
   r1-ros:
     build:
       context: .
     image: r1-ros:latest
     container_name: r1-ros
+    depends_on:
+      - temporal
     stdin_open: true
     tty: true
     working_dir: /home/ubuntu/r1
@@ -25,5 +41,14 @@ services:
       - "8002:8002"
     environment:
       YOLO_CONFIG_DIR: /tmp/Ultralytics
+      TEMPORAL_ADDRESS: "${TEMPORAL_ADDRESS:-temporal:7233}"
+      TEMPORAL_NAMESPACE: "${TEMPORAL_NAMESPACE:-default}"
+      TEMPORAL_TASK_QUEUE: "${TEMPORAL_TASK_QUEUE:-flywheel-upload}"
+      MINIO_ENDPOINT: "${MINIO_ENDPOINT:-http://host.docker.internal:9000}"
+      MINIO_ACCESS_KEY: "${MINIO_ACCESS_KEY:-}"
+      MINIO_SECRET_KEY: "${MINIO_SECRET_KEY:-}"
+      MINIO_BUCKET: "${MINIO_BUCKET:-}"
+      MINIO_OBJECT_PREFIX: "${MINIO_OBJECT_PREFIX:-flywheel/raw}"
+      MINIO_CREATE_BUCKET: "${MINIO_CREATE_BUCKET:-false}"
     volumes:
       - .:/home/ubuntu/r1

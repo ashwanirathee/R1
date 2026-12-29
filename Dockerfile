@@ -44,6 +44,8 @@ RUN python3 -m pip install --break-system-packages --ignore-installed --no-cache
     onnx \
     onnxruntime \
     lap \
+    minio \
+    temporalio \
     adafruit-blinka \
     adafruit-extended-bus \
     adafruit-circuitpython-bno08x
